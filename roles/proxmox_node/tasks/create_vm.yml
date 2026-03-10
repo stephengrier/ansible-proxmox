@@ -58,6 +58,30 @@
       vm_info.proxmox_vms[0].config.cpu != (vm.cpu | default(default_cpu))
     )
 
+- name: Update cloud-init settings
+  community.general.proxmox_kvm:
+    api_host: "{{ proxmox_api_host }}"
+    api_user: "{{ proxmox_api_user }}"
+    api_token_id: "{{ proxmox_api_token_id }}"
+    api_token_secret: "{{ proxmox_api_token_secret }}"
+    validate_certs: "{{ proxmox_validate_certs }}"
+
+    node: "{{ proxmox_node }}"
+    vmid: "{{ vm.vmid }}"
+
+    ciuser: "{{ vm.ciuser | default(None) }}"
+    sshkeys: "{{ vm.ssh_public_key | default(None) }}"
+    ipconfig:
+      ipconfig0: "{{ vm.ipconfig | default(None) }}"
+    update: true
+  when: >
+    (vm.ciuser is defined and
+      (vm_info.proxmox_vms[0].config.ciuser | default('')) != vm.ciuser) or
+    (vm.ssh_public_key is defined and
+      (vm_info.proxmox_vms[0].config.sshkeys | default('') | urldecode) != vm.ssh_public_key) or
+    (vm.ipconfig is defined and
+      (vm_info.proxmox_vms[0].config.ipconfig0 | default('')) != vm.ipconfig)
+
 - name: Configure network
   community.proxmox.proxmox_nic:
     api_host: "{{ proxmox_api_host }}"
