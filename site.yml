@@ -22,3 +22,6 @@
             disk_size: "10G"
             bridge: 'vmbr3'
             start: true
+#            ipconfig: "ip6=auto,ip=dhcp"
+#            ciuser: 'bob'
+#            ssh_public_key: "{{ ssh_public_key }}"

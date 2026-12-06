@@ -58,6 +58,12 @@
       vm_info.proxmox_vms[0].config.cpu != (vm.cpu | default(default_cpu))
     )
 
+- name: Write cloud-init user-data file if specified
+  ansible.builtin.template:
+    src: templates/test.j2
+    dest: /tmp/hostname
+  when: vm.cicustom is defined
+
 - name: Update cloud-init settings
   community.general.proxmox_kvm:
     api_host: "{{ proxmox_api_host }}"
